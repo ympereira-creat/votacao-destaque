@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Votação Alunos Destaque</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f4;--card:#ffffff;--line:#dcdcdc;--txt:#111111;--mut:#5c5c5c;--acc:#bc1622;--erro:#bc1622;--ok:#1a7f4b;--preto:#000000;
+--branca:#f4f4f4;--azul:#2563eb;--roxa:#7c3aed;--marrom:#7a4a26;--preta:#111}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 18px 60px}
+h1{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:26px;margin:0}
+h2{font-family:Oswald,sans-serif;text-transform:uppercase;font-weight:500;font-size:19px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+input,textarea,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--txt);font:inherit}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-weight:600;margin-bottom:6px}
+button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff}
+.logoMini{width:56px;height:56px;border-radius:50%;background:#fff;padding:0;box-shadow:0 0 0 2px #fff;flex:none}
+.marca{display:flex;align-items:center;gap:14px}
+button.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button.perigo{background:transparent;color:var(--erro);border:1px solid var(--acc)}
+button:disabled{opacity:.55;cursor:wait}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top.barra{background:var(--preto);color:#fff;border-radius:14px;padding:16px 18px;border-bottom:5px solid var(--acc)}
+.top.barra button.sec{color:#fff;border-color:#555}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.tabs button.on{background:var(--preto);color:#fff;border-color:var(--preto)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-family:Oswald,sans-serif;font-size:32px;line-height:1.1}
+.stat span{color:var(--mut);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid2,.stats{grid-template-columns:1fr}}
+.cat h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.belt{display:inline-block;width:30px;height:10px;border-radius:2px;border:1px solid #444}
+.bar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:8px;font-size:14px}
+.bar .track{grid-column:1/-1;height:8px;background:#ececec;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;background:#111}
+.bar.lider .fill{background:var(--acc)}
+.bar.lider .nome{font-weight:700}
+.bar{margin-bottom:12px}
+.variantes{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.acoesNome{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini{padding:3px 9px;font-size:12px;border-radius:6px;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+.tabelaBox{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+#tabelaVotos{border-collapse:collapse;font-size:13px;min-width:100%}
+#tabelaVotos th,#tabelaVotos td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+#tabelaVotos th{background:var(--preto);color:#fff;font-weight:600;position:sticky;top:0}
+#tabelaVotos td:first-child,#tabelaVotos th:first-child{position:sticky;left:0;font-family:Oswald,sans-serif;letter-spacing:2px}
+#tabelaVotos td:first-child{background:#fff;font-weight:700}
+#tabelaVotos tr:nth-child(even) td{background:#fafafa}
+#tabelaVotos .vazio{color:var(--mut);font-style:italic}
+.miniSel{width:auto;padding:4px 8px;font-size:12px;border-radius:6px}
+.mut{color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{width:120px}
+.erro{color:var(--erro);min-height:1.2em;margin:8px 0 0}
+.ok{color:var(--ok)}
+.hidden{display:none!important}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:14px}
+.code{font-family:Oswald,sans-serif;letter-spacing:3px;font-size:18px;text-align:center;padding:8px;border:1px solid var(--line);border-radius:8px}
+.code.usado{opacity:.4;text-decoration:line-through}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.pill.on{background:#e3f4ea;color:var(--ok)}.pill.off{background:#f9e1e3;color:var(--erro)}
+#impressao{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap{display:none}
+  #impressao{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .cartao{border:1px dashed #999;padding:14px 10px;text-align:center;font:12px Inter,sans-serif;break-inside:avoid;height:5.4cm;display:flex;flex-direction:column;justify-content:center}
+  .cartao img{width:58px;height:58px;margin:0 auto 4px}
+  .cartao b{display:block;font:700 24px Oswald,sans-serif;letter-spacing:5px;margin:4px 0}
+  .cartao small{color:#444;word-break:break-all}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="login" class="card" style="max-width:380px;margin:60px auto">
+    <img src="/logo.png" alt="Bravus" style="display:block;width:110px;height:110px;margin:0 auto 14px;border-radius:50%;background:#fff;padding:0">
+    <h2 style="text-align:center">Painel do organizador</h2>
+    <form id="formLogin">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password">
+      <p class="erro" id="erroLogin"></p>
+      <button type="submit" id="btnLogin" style="width:100%">Entrar</button>
+    </form>
+  </section>
+
+  <div id="painel" class="hidden">
+    <div class="top barra">
+      <div class="marca">
+        <img class="logoMini" src="/logo.png" alt="Bravus">
+        <div>
+          <h1 id="tituloPainel">Votação</h1>
+          <span id="statusPill" class="pill off">Fechada</span>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnAtualizar" class="sec">Atualizar</button>
+        <button id="btnDivulgar" class="sec hidden">Divulgar resultado</button>
+        <button id="btnAbrir">Abrir votação</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="sCedulas">0</b><span>votos recebidos</span></div>
+      <div class="stat"><b id="sCodigos">0</b><span>códigos criados</span></div>
+      <div class="stat"><b id="sFaltam">0</b><span>códigos ainda sem uso</span></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button data-tab="resultados" class="on">Resultados</button>
+      <button data-tab="porcodigo">Votos por código</button>
+      <button data-tab="codigos">Códigos</button>
+      <button data-tab="config">Configurações</button>
+    </div>
+    <p class="erro" id="erroGeral" role="alert"></p>
+
+    <section id="tab-resultados">
+      <p class="mut" style="margin-top:0">Os nomes são escritos pelos próprios alunos. Grafias que mudam só acento, maiúscula ou espaço já são somadas sozinhas. Para o resto (ex.: "Joãozinho" e "João Pedro"), use <b>Juntar</b>. Errou? Use <b>Separar</b>.</p>
+      <div class="grid2" id="resultados"></div>
+    </section>
+
+    <section id="tab-porcodigo" class="hidden">
+      <div class="card">
+        <div class="top" style="margin-bottom:10px">
+          <h2 style="margin:0">Voto de cada código</h2>
+          <div class="row">
+            <input id="buscaCodigo" placeholder="Buscar código" style="width:160px;text-transform:uppercase">
+            <button class="sec" id="btnCopiarVotos">Copiar tabela</button>
+          </div>
+        </div>
+        <p class="mut" style="margin:0 0 12px">Só você vê esta tela. "Copiar tabela" copia tudo para colar no Excel ou no Google Planilhas. <span id="msgVotos" class="ok"></span></p>
+        <div class="tabelaBox"><table id="tabelaVotos"></table></div>
+      </div>
+    </section>
+
+    <section id="tab-codigos" class="hidden">
+      <div class="card">
+        <h2>Gerar códigos</h2>
+        <p class="mut" style="margin-top:0">Gere um código por aluno que vai votar. Entregue cada um no privado ou imprima os cartões.</p>
+        <div class="row">
+          <input id="qtd" type="number" min="1" max="500" value="50">
+          <button id="btnGerar">Gerar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="top" style="margin-bottom:0">
+          <h2 style="margin:0">Todos os códigos</h2>
+          <div class="row">
+            <button class="sec" id="btnCopiar">Copiar livres</button>
+            <button class="sec" id="btnImprimir">Imprimir cartões</button>
+          </div>
+        </div>
+        <p class="mut" style="margin:8px 0 0">Riscados = já usados. <span id="msgCod" class="ok"></span></p>
+        <div class="codes" id="listaCodigos"></div>
+      </div>
+    </section>
+
+    <section id="tab-config" class="hidden">
+      <div class="card">
+        <h2>Título</h2>
+        <div class="row">
+          <input id="inTitulo" style="flex:1;width:auto">
+          <button id="btnTitulo">Salvar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Link para os alunos</h2>
+        <div class="row">
+          <input id="linkAlunos" readonly style="flex:1;width:auto">
+          <button class="sec" id="btnCopiarLink">Copiar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Zona de cuidado</h2>
+        <p class="mut" style="margin-top:0">Use depois de testar: apaga os votos e libera os códigos para serem usados de novo.</p>
+        <div class="row" id="zerarBox">
+          <button class="perigo" id="btnZerar">Zerar votos</button>
+        </div>
+        <p class="mut">Apaga votos e todos os códigos.</p>
+        <div class="row" id="apagarBox">
+          <button class="perigo" id="btnApagar">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="impressao"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let senha = "", est = null, codigos = [];
+try { senha = sessionStorage.getItem("senhaAdmin") || ""; } catch {}
+
+async function admin(acao, extra = {}){
+  const r = await fetch("/api/admin", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({senha, acao, ...extra})});
+  let d = {}; try { d = await r.json(); } catch {}
+  if (r.status === 401){ sair(); throw new Error("Senha incorreta."); }
+  if (!r.ok) throw new Error(d.erro || "Algo deu errado.");
+  return d;
+}
+
+function sair(){
+  senha = ""; try { sessionStorage.removeItem("senhaAdmin"); } catch {}
+  $("painel").classList.add("hidden"); $("login").classList.remove("hidden");
+}
+
+function erro(msg){ $("erroGeral").textContent = msg || ""; }
+
+function render(){
+  $("tituloPainel").textContent = est.titulo;
+  $("inTitulo").value = est.titulo;
+  const pill = $("statusPill");
+  pill.textContent = est.aberta ? "Aberta" : "Fechada";
+  pill.className = "pill " + (est.aberta ? "on" : "off");
+  $("btnAbrir").textContent = est.aberta ? "Fechar votação" : "Abrir votação";
+  if (!est.aberta && est.divulgado){ pill.textContent = "Fechada · resultado público"; }
+  $("btnDivulgar").classList.toggle("hidden", est.aberta);
+  $("btnDivulgar").textContent = est.divulgado ? "Esconder resultado" : "Divulgar resultado";
+  $("sCedulas").textContent = est.totalCedulas;
+  $("sCodigos").textContent = est.totalCodigos;
+  $("sFaltam").textContent = Math.max(0, est.totalCodigos - est.totalUsados);
+
+  // Resultados
+  const box = $("resultados"); box.textContent = "";
+  for (const c of est.categorias){
+    const card = document.createElement("div"); card.className = "card cat";
+    const h = document.createElement("h3");
+    const belt = document.createElement("span"); belt.className = "belt"; belt.style.background = `var(--${c.faixa})`;
+    h.append(belt, document.createTextNode(c.nome)); card.append(h);
+    const cont = est.contagem[c.id] || {grupos:[], brancos:0};
+    const grupos = cont.grupos;
+    const max = grupos.length ? grupos[0].votos : 0;
+    const total = grupos.reduce((s,g) => s + g.votos, 0);
+    if (!grupos.length){ const p = document.createElement("p"); p.className = "mut"; p.style.margin = "0"; p.textContent = "Nenhum voto ainda."; card.append(p); }
+    for (const g of grupos){
+      const lider = g.votos === max;
+      const row = document.createElement("div"); row.className = "bar" + (lider ? " lider" : "");
+      const n = document.createElement("span"); n.className = "nome"; n.textContent = (lider ? "🏆 " : "") + g.nome;
+      const q = document.createElement("span"); q.className = "mut"; q.textContent = `${g.votos} (${Math.round(g.votos*100/total)}%)`;
+      const t = document.createElement("div"); t.className = "track";
+      const f = document.createElement("div"); f.className = "fill"; f.style.width = (g.votos*100/max) + "%";
+      t.append(f); row.append(n, q, t);
+      if (g.variantes.length > 1){
+        const v = document.createElement("div"); v.className = "variantes";
+        v.textContent = "Escrito como: " + g.variantes.map(x => `${x.grafia} (${x.votos})`).join(", ");
+        row.append(v);
+      }
+      const ac = document.createElement("div"); ac.className = "acoesNome";
+      const outros = grupos.filter(x => x !== g);
+      if (outros.length){
+        const bj = document.createElement("button"); bj.className = "mini"; bj.textContent = "Juntar com…";
+        const sel = document.createElement("select"); sel.className = "miniSel hidden";
+        const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escolha o nome certo"; sel.append(o0);
+        for (const x of outros){ const o = document.createElement("option"); o.value = x.nome; o.textContent = `${x.nome} (${x.votos})`; sel.append(o); }
+        bj.addEventListener("click", () => { sel.classList.toggle("hidden"); if (!sel.classList.contains("hidden")) sel.focus(); });
+        sel.addEventListener("change", () => {
+          if (!sel.value) return;
+          acao(bj, async () => { est = await admin("unificar", {categoria: c.id, de: g.nome, para: sel.value}); render(); });
+        });
+        ac.append(bj, sel);
+      }
+      if (g.unificado){
+        const bs = document.createElement("button"); bs.className = "mini"; bs.textContent = "Separar";
+        bs.addEventListener("click", () => acao(bs, async () => { est = await admin("separar", {categoria: c.id, nome: g.nome}); render(); }));
+        ac.append(bs);
+      }
+      if (ac.childElementCount) row.append(ac);
+      card.append(row);
+    }
+    if (cont.brancos){ const p = document.createElement("p"); p.className = "mut"; p.style.margin = "6px 0 0"; p.style.fontSize = "13px"; p.textContent = `${cont.brancos} em branco`; card.append(p); }
+    box.append(card);
+  }
+
+  $("linkAlunos").value = location.origin + "/";
+}
+
+function renderCodigos(){
+  const box = $("listaCodigos"); box.textContent = "";
+  if (!codigos.length){ const p = document.createElement("p"); p.className = "mut"; p.textContent = "Nenhum código ainda."; box.append(p); return; }
+  for (const c of codigos){
+    const d = document.createElement("div"); d.className = "code" + (c.usado ? " usado" : ""); d.textContent = c.codigo; box.append(d);
+  }
+}
+
+let porCodigo = {categorias: [], votos: []};
+const curto = (nome) => nome.replace("Faixa ", "").replace(" · Feminino", " (F)").replace(" · Masculino", " (M)");
+function dataHora(iso){
+  if (!iso) return "";
+  try { return new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}); } catch { return iso; }
+}
+function renderPorCodigo(){
+  const tab = $("tabelaVotos"); tab.textContent = "";
+  const filtro = $("buscaCodigo").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const thead = document.createElement("tr");
+  for (const t of ["Código", "Data/hora", ...porCodigo.categorias.map(c => curto(c.nome))]){
+    const th = document.createElement("th"); th.textContent = t; thead.append(th);
+  }
+  tab.append(thead);
+  const linhas = porCodigo.votos.filter(v => !filtro || v.codigo.includes(filtro));
+  if (!linhas.length){
+    const tr = document.createElement("tr"); const td = document.createElement("td");
+    td.colSpan = porCodigo.categorias.length + 2; td.className = "vazio";
+    td.textContent = porCodigo.votos.length ? "Nenhum código encontrado." : "Nenhum voto ainda.";
+    tr.append(td); tab.append(tr); return;
+  }
+  for (const v of linhas){
+    const tr = document.createElement("tr");
+    const cel = (txt, cls) => { const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td); };
+    cel(v.codigo); cel(dataHora(v.em));
+    for (const c of porCodigo.categorias){ const n = v.votos[c.id]; n ? cel(n) : cel("em branco", "vazio"); }
+    tab.append(tr);
+  }
+}
+
+async function carregar(){
+  erro("");
+  const [e, l, p] = await Promise.all([admin("estado"), admin("listarCodigos"), admin("votosPorCodigo")]);
+  est = e; codigos = l.codigos; porCodigo = p; render(); renderCodigos(); renderPorCodigo();
+}
+
+async function acao(btn, fn){
+  btn.disabled = true; erro("");
+  try { await fn(); } catch (e) { erro(e.message); } finally { btn.disabled = false; }
+}
+
+$("formLogin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  senha = $("senha").value; $("erroLogin").textContent = "";
+  $("btnLogin").disabled = true;
+  try {
+    await carregar();
+    try { sessionStorage.setItem("senhaAdmin", senha); } catch {}
+    $("login").classList.add("hidden"); $("painel").classList.remove("hidden");
+  } catch (err) { $("erroLogin").textContent = err.message; }
+  finally { $("btnLogin").disabled = false; }
+});
+
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  for (const t of ["resultados","porcodigo","codigos","config"]) $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab);
+}));
+
+$("btnDivulgar").addEventListener("click", (e) => acao(e.currentTarget, async () => {
+  est = await admin("divulgar", {divulgado: !est.divulgado}); render();
+}));
+
+$("buscaCodigo").addEventListener("input", renderPorCodigo);
+$("btnCopiarVotos").addEventListener("click", async () => {
+  const linhas = [["Código", "Data/hora", ...porCodigo.categorias.map(c => c.nome)].join("\t")];
+  for (const v of porCodigo.votos) linhas.push([v.codigo, dataHora(v.em), ...porCodigo.categorias.map(c => v.votos[c.id] || "")].join("\t"));
+  try { await navigator.clipboard.writeText(linhas.join("\n")); $("msgVotos").textContent = "Tabela copiada."; }
+  catch { erro("Não deu para copiar automaticamente."); }
+});
+
+$("btnAtualizar").addEventListener("click", (e) => acao(e.currentTarget, carregar));
+
+$("btnAbrir").addEventListener("click", (e) => acao(e.currentTarget, async () => {
+  if (!est.aberta){
+    if (!est.totalCodigos) throw new Error("Gere os códigos antes de abrir a votação.");
+  }
+  est = await admin("abrir", {aberta: !est.aberta}); render();
+}));
+
+$("btnGerar").addEventListener("click", (e) => acao(e.currentTarget, async () => {
+  const n = Number($("qtd").value);
+  const r = await admin("gerarCodigos", {quantidade: n});
+  est = r; render();
+  codigos = (await admin("listarCodigos")).codigos; renderCodigos();
+  $("msgCod").textContent = `${r.novos.length} códigos novos gerados.`;
+}));
+
+$("btnCopiar").addEventListener("click", async () => {
+  const livres = codigos.filter(c => !c.usado).map(c => c.codigo).join("\n");
+  try { await navigator.clipboard.writeText(livres); $("msgCod").textContent = "Códigos livres copiados."; }
+  catch { erro("Não deu para copiar automaticamente. Selecione os códigos na tela."); }
+});
+
+$("btnImprimir").addEventListener("click", () => {
+  const imp = $("impressao"); imp.textContent = "";
+  for (const c of codigos.filter(x => !x.usado)){
+    const d = document.createElement("div"); d.className = "cartao";
+    const img = document.createElement("img"); img.src = "/logo.png"; img.alt = "";
+    const t = document.createElement("div"); t.textContent = est.titulo;
+    const b = document.createElement("b"); b.textContent = c.codigo;
+    const s = document.createElement("small"); s.textContent = "Vote em: " + location.origin;
+    d.append(img, t, b, s); imp.append(d);
+  }
+  window.print();
+});
+
+$("btnTitulo").addEventListener("click", (e) => acao(e.currentTarget, async () => {
+  est = await admin("titulo", {titulo: $("inTitulo").value}); render();
+}));
+
+$("btnCopiarLink").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("linkAlunos").value); } catch {}
+});
+
+// Confirmação em dois cliques, sem caixas de diálogo do navegador.
+function confirmarDuplo(btnId, texto, acaoNome){
+  const btn = $(btnId), original = btn.textContent;
+  let armado = false, timer;
+  btn.addEventListener("click", () => {
+    if (!armado){
+      armado = true; btn.textContent = texto;
+      timer = setTimeout(() => { armado = false; btn.textContent = original; }, 4000);
+      return;
+    }
+    clearTimeout(timer); armado = false; btn.textContent = original;
+    acao(btn, async () => {
+      await admin(acaoNome); await carregar();
+    });
+  });
+}
+confirmarDuplo("btnZerar", "Clique de novo para confirmar", "zerarVotos");
+confirmarDuplo("btnApagar", "Clique de novo para APAGAR TUDO", "apagarTudo");
+
+if (senha){
+  carregar().then(() => { $("login").classList.add("hidden"); $("painel").classList.remove("hidden"); }).catch(() => sair());
+}
+</script>
+</body>
+</html>

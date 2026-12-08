@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votação Alunos Destaque 2026 · Bravus</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f4;--card:#ffffff;--line:#dcdcdc;--txt:#111111;--mut:#5c5c5c;--acc:#bc1622;--erro:#bc1622;--ok:#1a7f4b;--preto:#000000;
+--branca:#f4f4f4;--azul:#2563eb;--roxa:#7c3aed;--marrom:#7a4a26;--preta:#111}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-size:30px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:8px}
+input,select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--txt);font:inherit}
+input.codigo{font-family:Oswald,sans-serif;font-size:26px;letter-spacing:6px;text-align:center;text-transform:uppercase}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18px;cursor:pointer;width:100%;background:var(--acc);color:#fff}
+.logo{display:block;width:140px;height:140px;margin:0 auto 20px;border-radius:50%;background:#fff;padding:0;box-shadow:0 0 0 4px #fff}
+header.topo{text-align:center;margin-bottom:18px;background:var(--preto);color:#fff;border-radius:14px;padding:30px 20px 26px;border-bottom:5px solid var(--acc)}
+header.topo h1{color:#fff;font-size:34px;letter-spacing:1px;margin:0}
+.eyebrow{display:block;font:600 12px/1 Inter,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#fff;opacity:.75;margin:0 0 10px}
+.regua{width:44px;height:3px;background:var(--acc);border:0;margin:14px auto 0}
+.intro{padding:26px 24px}
+.intro p{margin:0 0 14px}
+.intro .lead{font-size:18px;font-weight:600;line-height:1.4}
+.intro .rotulo{font:600 12px/1.6 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin:22px 0 12px}
+.faixas{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;padding:0;margin:14px 0 0}
+.faixas .belt{width:34px;height:11px;flex:none}
+.faixas .belt::after{right:5px;width:7px}
+.faixas li{display:flex;align-items:center;gap:10px;padding:10px 12px;white-space:nowrap;font-size:15px;border:1px solid var(--line);border-radius:10px;font-weight:500}
+.faixas li:last-child:nth-child(odd){grid-column:1/-1}
+.criterios{list-style:none;padding:0;margin:0}
+.criterios li{display:flex;align-items:flex-start;gap:10px;padding:6px 0}
+.criterios svg{flex:none;margin-top:3px}
+.intro .citacao{margin:22px 0 0;padding:16px 18px;background:#f7f7f7;border-left:3px solid var(--acc);border-radius:0 10px 10px 0;font-style:italic;line-height:1.55}
+.resFaixa{padding:0;overflow:hidden}
+.resFaixa .faixa{padding:16px 20px;margin:0;border-bottom:1px solid var(--line)}
+.resLinha{display:flex;align-items:center;gap:14px;padding:14px 20px}
+.resLinha + .resLinha{border-top:1px solid var(--line)}
+.resLinha .tag{font:600 11px/1.3 Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);margin:0 0 2px}
+.resLinha .vence{font:700 19px/1.25 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+.resLinha .vence.nenhum{font:italic 400 15px Inter,sans-serif;color:var(--mut);text-transform:none}
+.medalha{flex:none;width:46px;height:46px;border-radius:50%;background:var(--preto);display:flex;align-items:center;justify-content:center;border:2px solid var(--acc)}
+.parabens{text-align:center;padding:24px 22px}
+.parabens p{margin:0}
+.icone{width:64px;height:64px;border-radius:50%;background:var(--preto);display:flex;align-items:center;justify-content:center;margin:4px auto 16px;border:3px solid var(--acc)}
+button.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+.erro{color:var(--erro);margin:12px 0 0;min-height:1.2em}
+.faixa{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.faixa h2{font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;font-size:20px;margin:0;letter-spacing:.5px}
+.belt{width:46px;height:14px;border-radius:3px;position:relative;border:1px solid #444}
+.belt::after{content:"";position:absolute;right:6px;top:0;bottom:0;width:10px;background:#111}
+.belt.preta::after{background:#c62828}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.resumo{list-style:none;padding:0;margin:0}
+.resumo li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.resumo li span:first-child{color:var(--mut)}
+.resumo li span:last-child{text-align:right;font-weight:600}
+.branco{color:var(--mut);font-weight:400!important;font-style:italic}
+.acoes{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}
+.centro{text-align:center}
+.big{font-size:56px;line-height:1;margin:6px 0 10px}
+.hidden{display:none}
+.nota{color:var(--mut);font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="topo">
+    <img class="logo" src="/logo.png" alt="Centro de Lutas Bravus – Jiu Jitsu Team">
+    <span class="eyebrow">Votação</span>
+    <h1 id="titulo">Alunos Destaque 2026</h1>
+    <hr class="regua">
+  </header>
+
+  <!-- Introdução (aparece junto do passo do código) -->
+  <section id="intro" class="card intro">
+    <p class="lead">Pessoal, chegou a hora de reconhecer quem fez a diferença no tatame este ano!</p>
+    <p style="margin:0">Vamos escolher juntos o <strong>Aluno Destaque</strong> e a <strong>Aluna Destaque</strong> de cada faixa:</p>
+    <ul class="faixas">
+      <li><span class="belt branca" style="background:var(--branca)"></span>Faixa Branca</li>
+      <li><span class="belt azul" style="background:var(--azul)"></span>Faixa Azul</li>
+      <li><span class="belt roxa" style="background:var(--roxa)"></span>Faixa Roxa</li>
+      <li><span class="belt marrom" style="background:var(--marrom)"></span>Faixa Marrom</li>
+      <li><span class="belt preta" style="background:var(--preta)"></span>Faixa Preta</li>
+    </ul>
+    <p class="rotulo">O que levar em conta na hora de votar</p>
+    <ul class="criterios">
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#bc1622"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequência e dedicação nos treinos</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#bc1622"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Evolução técnica ao longo do ano</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#bc1622"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Respeito, humildade e espírito de equipe</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#bc1622"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Disposição para ajudar os colegas</li>
+    </ul>
+    <p class="citacao">Destaque não é só quem finaliza mais. É quem chega cedo, treina com todo mundo, levanta o colega e representa os valores da nossa equipe dentro e fora do tatame.</p>
+  </section>
+
+  <!-- Passo 1: código -->
+  <section id="passoCodigo" class="card">
+    <form id="formCodigo" autocomplete="off">
+      <label for="codigo">Digite o seu código de votação</label>
+      <input id="codigo" class="codigo" maxlength="12" placeholder="ABC123" inputmode="text" autocapitalize="characters" spellcheck="false">
+      <p class="erro" id="erroCodigo" role="alert"></p>
+      <button id="btnCodigo" type="submit">Continuar</button>
+    </form>
+  </section>
+
+  <!-- Passo 2: cédula -->
+  <form id="cedula" class="hidden"></form>
+
+  <!-- Passo 3: conferir -->
+  <section id="passoConferir" class="card hidden">
+    <h2 style="font-family:Oswald,sans-serif;text-transform:uppercase;margin:0 0 12px">Confira seu voto</h2>
+    <ul class="resumo" id="resumo"></ul>
+    <p class="erro" id="erroVoto" role="alert"></p>
+    <div class="acoes">
+      <button type="button" class="sec" id="btnVoltar">Voltar</button>
+      <button type="button" id="btnConfirmar">Confirmar voto</button>
+    </div>
+  </section>
+
+  <!-- Passo 4: pronto -->
+  <section id="passoPronto" class="card centro hidden">
+    <div class="icone"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 style="font-family:Oswald,sans-serif;text-transform:uppercase;margin:0 0 8px">Voto registrado</h2>
+    <p class="sub" style="margin:0">Obrigado por participar. O resultado sai na premiação.</p>
+  </section>
+
+  <!-- Resultado divulgado -->
+  <section id="passoResultado" class="hidden">
+    <div class="card parabens">
+      <p class="lead" style="font-size:18px;font-weight:600;margin-bottom:6px">Parabéns aos destaques de 2026!</p>
+      <p style="color:var(--mut)">Obrigado a todos que votaram. Oss!</p>
+    </div>
+    <div id="listaResultado"></div>
+  </section>
+
+  <!-- Fechada / erro de carga -->
+  <section id="passoFechada" class="card centro hidden">
+    <div class="icone"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.2"/></svg></div>
+    <h2 style="font-family:Oswald,sans-serif;text-transform:uppercase;margin:0 0 8px" id="fechadaTitulo">Votação fechada</h2>
+    <p class="sub" style="margin:0" id="fechadaTexto">A votação não está aberta no momento.</p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let cfg = null, codigo = "", escolhas = {};
+
+function mostrar(id){
+  for (const s of ["passoCodigo","cedula","passoConferir","passoPronto","passoFechada","passoResultado"]) $(s).classList.toggle("hidden", s !== id);
+  $("intro").classList.toggle("hidden", id !== "passoCodigo");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)} : {cache:"no-store"});
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error(data.erro || "Algo deu errado. Tente de novo.");
+  return data;
+}
+
+function montarCedula(){
+  const form = $("cedula");
+  form.textContent = "";
+  const dica = document.createElement("section"); dica.className = "card";
+  const dp = document.createElement("p"); dp.style.margin = "0";
+  dp.textContent = "Escreva o nome de quem você escolhe em cada faixa, do jeito que a turma conhece (nome e sobrenome ou apelido). Se não souber, pode deixar em branco.";
+  dica.append(dp); form.append(dica);
+  const faixas = [];
+  for (const c of cfg.categorias) if (!faixas.includes(c.faixa)) faixas.push(c.faixa);
+  for (const f of faixas){
+    const cats = cfg.categorias.filter(c => c.faixa === f);
+    const card = document.createElement("section"); card.className = "card";
+    const head = document.createElement("div"); head.className = "faixa";
+    const belt = document.createElement("span"); belt.className = "belt " + f; belt.style.background = `var(--${f})`;
+    const h = document.createElement("h2"); h.textContent = cats[0].nome.split(" · ")[0];
+    head.append(belt, h); card.append(head);
+    const grid = document.createElement("div"); grid.className = "grid";
+    for (const c of cats){
+      const box = document.createElement("div");
+      const lab = document.createElement("label"); lab.htmlFor = "sel-" + c.id;
+      lab.textContent = c.id.endsWith("-f") ? "Aluna destaque" : "Aluno destaque";
+      const inp = document.createElement("input"); inp.type = "text"; inp.id = "sel-" + c.id; inp.dataset.cat = c.id;
+      inp.maxLength = 60; inp.autocomplete = "off"; inp.autocapitalize = "words"; inp.spellcheck = false;
+      inp.placeholder = "Nome e sobrenome";
+      inp.value = escolhas[c.id] || "";
+      box.append(lab, inp); grid.append(box);
+    }
+    card.append(grid); form.append(card);
+  }
+  const err = document.createElement("p"); err.className = "erro"; err.id = "erroCedula"; err.setAttribute("role", "alert");
+  const btn = document.createElement("button"); btn.type = "submit"; btn.textContent = "Revisar voto";
+  form.append(err, btn);
+}
+
+$("formCodigo").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("btnCodigo"); $("erroCodigo").textContent = "";
+  const val = $("codigo").value.trim();
+  if (!val){ $("erroCodigo").textContent = "Digite o seu código."; return; }
+  btn.disabled = true; btn.textContent = "Conferindo…";
+  try {
+    const r = await api("/api/verificar", {codigo: val});
+    codigo = r.codigo;
+    montarCedula(); mostrar("cedula");
+  } catch (err) {
+    $("erroCodigo").textContent = err.message;
+  } finally { btn.disabled = false; btn.textContent = "Continuar"; }
+});
+
+$("cedula").addEventListener("submit", (e) => {
+  e.preventDefault();
+  alertaCedula("");
+  escolhas = {};
+  document.querySelectorAll("#cedula input[data-cat]").forEach(s => escolhas[s.dataset.cat] = s.value.replace(/\s+/g, " ").trim() || null);
+  if (!Object.values(escolhas).some(Boolean)){
+    alertaCedula("Escreva pelo menos um nome antes de continuar."); return;
+  }
+  const ul = $("resumo"); ul.textContent = "";
+  for (const c of cfg.categorias){
+    const li = document.createElement("li");
+    const a = document.createElement("span"); a.textContent = c.nome;
+    const b = document.createElement("span");
+    if (escolhas[c.id]) b.textContent = escolhas[c.id]; else { b.textContent = "Em branco"; b.className = "branco"; }
+    li.append(a, b); ul.append(li);
+  }
+  $("erroVoto").textContent = "";
+  mostrar("passoConferir");
+});
+
+const TROFEU = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5H3.8v1.6A3.6 3.6 0 0 0 7.6 10.2M17.5 5h2.7v1.6a3.6 3.6 0 0 1-3.8 3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M6.5 3h11v5.6a5.5 5.5 0 0 1-11 0V3z" fill="#fff"/><rect x="10.9" y="13.6" width="2.2" height="3.6" fill="#fff"/><rect x="7.5" y="17.2" width="9" height="3.3" rx="1" fill="#fff"/></svg>';
+function montarResultado(){
+  $("titulo").textContent = "Alunos Destaque 2026";
+  document.querySelector(".eyebrow").textContent = "Resultado";
+  const venc = {}; for (const r of cfg.resultado) venc[r.id] = r.vencedores;
+  const box = $("listaResultado"); box.textContent = "";
+  const faixas = [];
+  for (const c of cfg.categorias) if (!faixas.includes(c.faixa)) faixas.push(c.faixa);
+  for (const f of faixas){
+    const cats = cfg.categorias.filter(c => c.faixa === f);
+    const card = document.createElement("section"); card.className = "card resFaixa";
+    const head = document.createElement("div"); head.className = "faixa";
+    const belt = document.createElement("span"); belt.className = "belt " + f; belt.style.background = `var(--${f})`;
+    const h = document.createElement("h2"); h.textContent = cats[0].nome.split(" · ")[0];
+    head.append(belt, h); card.append(head);
+    for (const c of cats){
+      const linha = document.createElement("div"); linha.className = "resLinha";
+      const med = document.createElement("div"); med.className = "medalha"; med.innerHTML = TROFEU;
+      const txt = document.createElement("div");
+      const tag = document.createElement("p"); tag.className = "tag";
+      tag.textContent = c.id.endsWith("-f") ? "Aluna destaque" : "Aluno destaque";
+      const nome = document.createElement("div"); nome.className = "vence";
+      const v = venc[c.id] || [];
+      if (!v.length){ nome.textContent = "Sem votos nesta categoria"; nome.classList.add("nenhum"); }
+      else if (v.length === 1) nome.textContent = v[0];
+      else { tag.textContent += " · empate"; nome.textContent = v.join(" e "); }
+      txt.append(tag, nome); linha.append(med, txt); card.append(linha);
+    }
+    box.append(card);
+  }
+}
+
+function alertaCedula(msg){ const e = $("erroCedula"); if (e) e.textContent = msg; }
+
+$("btnVoltar").addEventListener("click", () => mostrar("cedula"));
+
+$("btnConfirmar").addEventListener("click", async () => {
+  const btn = $("btnConfirmar"); btn.disabled = true; btn.textContent = "Enviando…";
+  $("erroVoto").textContent = "";
+  try {
+    await api("/api/votar", {codigo, votos: escolhas});
+    mostrar("passoPronto");
+  } catch (err) {
+    $("erroVoto").textContent = err.message;
+  } finally { btn.disabled = false; btn.textContent = "Confirmar voto"; }
+});
+
+(async () => {
+  try {
+    cfg = await api("/api/config");
+    document.title = cfg.titulo;
+    if (!cfg.aberta && cfg.resultado){ montarResultado(); mostrar("passoResultado"); }
+    else if (!cfg.aberta) mostrar("passoFechada");
+    else { mostrar("passoCodigo"); $("codigo").focus(); }
+  } catch {
+    $("fechadaTitulo").textContent = "Não foi possível carregar";
+    $("fechadaTexto").textContent = "Verifique sua internet e recarregue a página.";
+    mostrar("passoFechada");
+  }
+})();
+</script>
+</body>
+</html>
