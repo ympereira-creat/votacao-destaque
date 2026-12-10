@@ -58,8 +58,6 @@ button:disabled{opacity:.55;cursor:wait}
 .belt{width:46px;height:14px;border-radius:3px;position:relative;border:1px solid #444}
 .belt::after{content:"";position:absolute;right:6px;top:0;bottom:0;width:10px;background:#111}
 .belt.preta::after{background:#c62828}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}}
 .resumo{list-style:none;padding:0;margin:0}
 .resumo li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .resumo li span:first-child{color:var(--mut)}
@@ -70,6 +68,23 @@ button:disabled{opacity:.55;cursor:wait}
 .big{font-size:56px;line-height:1;margin:6px 0 10px}
 .hidden{display:none}
 .nota{color:var(--mut);font-size:14px;margin-top:14px}
+.catTitulo{font:600 12px/1.4 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin:18px 0 10px}
+.catTitulo:first-of-type{margin-top:4px}
+.catTitulo .esc{float:right;letter-spacing:0;text-transform:none;color:var(--mut);font-weight:500}
+.cands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:420px){.cands{grid-template-columns:repeat(2,1fr)}}
+.cand{position:relative;display:block;margin:0;font-weight:500;cursor:pointer;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;transition:border-color .15s,box-shadow .15s}
+.cand input{position:absolute;opacity:0;pointer-events:none}
+.cand img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#e9e9e9}
+.cand span{display:block;padding:7px 6px 8px;text-align:center;font-size:13px;line-height:1.25}
+.cand:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.cand:has(input:checked) span{background:var(--acc);color:#fff;font-weight:600}
+.cand:has(input:checked)::after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cand:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.resumo .quem{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.resumo .quem img{width:36px;height:36px;border-radius:6px;object-fit:contain}
+.fotoVence{flex:none;width:72px;height:72px;border-radius:10px;object-fit:contain;border:3px solid var(--acc);background:#fff}
+.fotosVence{display:flex;gap:6px;flex:none}
 </style>
 </head>
 <body>
@@ -168,12 +183,13 @@ async function api(path, body){
   return data;
 }
 
+const porId = {};
 function montarCedula(){
   const form = $("cedula");
   form.textContent = "";
   const dica = document.createElement("section"); dica.className = "card";
   const dp = document.createElement("p"); dp.style.margin = "0";
-  dp.textContent = "Escreva o nome de quem você escolhe em cada faixa, do jeito que a turma conhece (nome e sobrenome ou apelido). Se não souber, pode deixar em branco.";
+  dp.textContent = "Toque na foto de quem você escolhe em cada categoria. Para desmarcar, toque de novo. Se não souber, pode deixar a categoria sem escolha.";
   dica.append(dp); form.append(dica);
   const faixas = [];
   for (const c of cfg.categorias) if (!faixas.includes(c.faixa)) faixas.push(c.faixa);
@@ -184,22 +200,41 @@ function montarCedula(){
     const belt = document.createElement("span"); belt.className = "belt " + f; belt.style.background = `var(--${f})`;
     const h = document.createElement("h2"); h.textContent = cats[0].nome.split(" · ")[0];
     head.append(belt, h); card.append(head);
-    const grid = document.createElement("div"); grid.className = "grid";
     for (const c of cats){
-      const box = document.createElement("div");
-      const lab = document.createElement("label"); lab.htmlFor = "sel-" + c.id;
-      lab.textContent = c.id.endsWith("-f") ? "Aluna destaque" : "Aluno destaque";
-      const inp = document.createElement("input"); inp.type = "text"; inp.id = "sel-" + c.id; inp.dataset.cat = c.id;
-      inp.maxLength = 60; inp.autocomplete = "off"; inp.autocapitalize = "words"; inp.spellcheck = false;
-      inp.placeholder = "Nome e sobrenome";
-      inp.value = escolhas[c.id] || "";
-      box.append(lab, inp); grid.append(box);
+      const t = document.createElement("p"); t.className = "catTitulo";
+      t.textContent = c.id.endsWith("-f") ? "Aluna destaque" : "Aluno destaque";
+      const esc = document.createElement("span"); esc.className = "esc"; esc.id = "esc-" + c.id;
+      t.append(esc); card.append(t);
+      const grid = document.createElement("div"); grid.className = "cands"; grid.setAttribute("role", "radiogroup");
+      for (const a of c.candidatos){
+        porId[a.id] = a;
+        const lab = document.createElement("label"); lab.className = "cand";
+        const inp = document.createElement("input"); inp.type = "radio"; inp.name = c.id; inp.value = a.id;
+        inp.checked = escolhas[c.id] === a.id;
+        const img = document.createElement("img"); img.src = a.foto; img.alt = ""; img.loading = "lazy"; img.width = 180; img.height = 180;
+        const nm = document.createElement("span"); nm.textContent = a.nome;
+        // Tocar de novo na foto já marcada desmarca.
+        lab.addEventListener("pointerdown", () => { lab.dataset.estava = inp.checked ? "1" : ""; });
+        lab.addEventListener("click", (e) => {
+          if (lab.dataset.estava === "1"){ e.preventDefault(); inp.checked = false; lab.dataset.estava = ""; atualizarEscolha(c.id); }
+        });
+        inp.addEventListener("change", () => atualizarEscolha(c.id));
+        lab.append(inp, img, nm); grid.append(lab);
+      }
+      card.append(grid);
+      atualizarEscolha(c.id);
     }
-    card.append(grid); form.append(card);
+    form.append(card);
   }
   const err = document.createElement("p"); err.className = "erro"; err.id = "erroCedula"; err.setAttribute("role", "alert");
   const btn = document.createElement("button"); btn.type = "submit"; btn.textContent = "Revisar voto";
   form.append(err, btn);
+}
+
+function atualizarEscolha(catId){
+  const sel = document.querySelector(`#cedula input[name="${catId}"]:checked`);
+  const e = $("esc-" + catId);
+  if (e) e.textContent = sel ? "" : "sem escolha";
 }
 
 $("formCodigo").addEventListener("submit", async (e) => {
@@ -221,16 +256,24 @@ $("cedula").addEventListener("submit", (e) => {
   e.preventDefault();
   alertaCedula("");
   escolhas = {};
-  document.querySelectorAll("#cedula input[data-cat]").forEach(s => escolhas[s.dataset.cat] = s.value.replace(/\s+/g, " ").trim() || null);
+  for (const c of cfg.categorias){
+    const sel = document.querySelector(`#cedula input[name="${c.id}"]:checked`);
+    escolhas[c.id] = sel ? sel.value : null;
+  }
   if (!Object.values(escolhas).some(Boolean)){
-    alertaCedula("Escreva pelo menos um nome antes de continuar."); return;
+    alertaCedula("Escolha pelo menos um aluno antes de continuar."); return;
   }
   const ul = $("resumo"); ul.textContent = "";
   for (const c of cfg.categorias){
     const li = document.createElement("li");
     const a = document.createElement("span"); a.textContent = c.nome;
     const b = document.createElement("span");
-    if (escolhas[c.id]) b.textContent = escolhas[c.id]; else { b.textContent = "Em branco"; b.className = "branco"; }
+    const al = escolhas[c.id] && porId[escolhas[c.id]];
+    if (al){
+      b.className = "quem";
+      const img = document.createElement("img"); img.src = al.foto; img.alt = "";
+      b.append(img, document.createTextNode(al.nome));
+    } else { b.textContent = "Em branco"; b.className = "branco"; }
     li.append(a, b); ul.append(li);
   }
   $("erroVoto").textContent = "";
@@ -254,15 +297,19 @@ function montarResultado(){
     head.append(belt, h); card.append(head);
     for (const c of cats){
       const linha = document.createElement("div"); linha.className = "resLinha";
-      const med = document.createElement("div"); med.className = "medalha"; med.innerHTML = TROFEU;
+      const v = venc[c.id] || [];
+      let med;
+      if (v.length){
+        med = document.createElement("div"); med.className = "fotosVence";
+        for (const x of v){ const img = document.createElement("img"); img.className = "fotoVence"; img.src = x.foto; img.alt = ""; med.append(img); }
+      } else { med = document.createElement("div"); med.className = "medalha"; med.innerHTML = TROFEU; }
       const txt = document.createElement("div");
       const tag = document.createElement("p"); tag.className = "tag";
       tag.textContent = c.id.endsWith("-f") ? "Aluna destaque" : "Aluno destaque";
       const nome = document.createElement("div"); nome.className = "vence";
-      const v = venc[c.id] || [];
       if (!v.length){ nome.textContent = "Sem votos nesta categoria"; nome.classList.add("nenhum"); }
-      else if (v.length === 1) nome.textContent = v[0];
-      else { tag.textContent += " · empate"; nome.textContent = v.join(" e "); }
+      else if (v.length === 1) nome.textContent = v[0].nome;
+      else { tag.textContent += " · empate"; nome.textContent = v.map(x => x.nome).join(" e "); }
       txt.append(tag, nome); linha.append(med, txt); card.append(linha);
     }
     box.append(card);

@@ -1,4 +1,4 @@
-import { CATEGORIAS, getConfig, json, lerCorpo, limparNome, normCode, store } from "../lib/shared.mjs";
+import { CATEGORIAS, candidato, getConfig, json, lerCorpo, normCode, store } from "../lib/shared.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ erro: "Método não permitido." }, 405);
@@ -14,12 +14,16 @@ export default async (req) => {
   const existe = await store("codigos").get(codigo);
   if (existe === null) return json({ erro: "Código não encontrado." }, 404);
 
-  // Cada categoria recebe um nome digitado pelo aluno, ou fica em branco.
+  // Cada categoria recebe o id de um aluno daquela categoria, ou fica em branco.
   const votos = {};
   for (const cat of CATEGORIAS) {
-    const v = limparNome(body.votos ? body.votos[cat.id] : "");
-    votos[cat.id] = v || null;
+    const id = body.votos ? body.votos[cat.id] : null;
+    if (!id) { votos[cat.id] = null; continue; }
+    const a = candidato(String(id));
+    if (!a || a.categoria !== cat.id) return json({ erro: "Voto inválido. Recarregue a página e tente de novo." }, 400);
+    votos[cat.id] = a.id;
   }
+  if (!Object.values(votos).some(Boolean)) return json({ erro: "Escolha pelo menos um aluno." }, 400);
 
   // Marca o código como usado de forma atômica: se dois envios chegarem
   // juntos, só um consegue. Isso é o que impede o voto duplicado.

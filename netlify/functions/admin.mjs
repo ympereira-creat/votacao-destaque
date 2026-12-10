@@ -1,5 +1,5 @@
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
-import { CATEGORIAS, chaves, getConfig, json, lerCorpo, limparNome, normNome, resultados, saveConfig, store } from "../lib/shared.mjs";
+import { CATEGORIAS, candidato, chaves, getConfig, json, lerCorpo, resultados, saveConfig, store } from "../lib/shared.mjs";
 
 // Sem 0/O, 1/I/L, para não confundir na hora de digitar.
 const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -19,7 +19,7 @@ function novoCodigo() {
 
 async function estado() {
   const cfg = await getConfig();
-  const [codigos, usados, res] = await Promise.all([chaves("codigos"), chaves("usados"), resultados(cfg)]);
+  const [codigos, usados, res] = await Promise.all([chaves("codigos"), chaves("usados"), resultados()]);
   return {
     aberta: cfg.aberta,
     divulgado: !!cfg.divulgado,
@@ -41,36 +41,10 @@ export default async (req) => {
   if (!senhaConfere(body.senha, senha)) return json({ erro: "Senha incorreta." }, 401);
 
   const cfg = await getConfig();
-  const catValida = (id) => CATEGORIAS.some((c) => c.id === id);
 
   switch (body.acao) {
     case "estado":
       return json(await estado());
-
-    // Junta o grupo "de" dentro do grupo "para" numa categoria.
-    case "unificar": {
-      const cat = String(body.categoria || "");
-      const de = limparNome(body.de), para = limparNome(body.para);
-      if (!catValida(cat) || !de || !para) return json({ erro: "Dados inválidos." }, 400);
-      if (normNome(de) === normNome(para)) return json(await estado());
-      const a = { ...(cfg.aliases[cat] || {}) };
-      for (const k of Object.keys(a)) if (normNome(a[k]) === normNome(de)) a[k] = para;
-      a[normNome(de)] = para;
-      a[normNome(para)] = para;
-      await saveConfig({ ...cfg, aliases: { ...cfg.aliases, [cat]: a } });
-      return json(await estado());
-    }
-
-    // Desfaz as junções de um grupo.
-    case "separar": {
-      const cat = String(body.categoria || "");
-      const nome = limparNome(body.nome);
-      if (!catValida(cat) || !nome) return json({ erro: "Dados inválidos." }, 400);
-      const a = { ...(cfg.aliases[cat] || {}) };
-      for (const k of Object.keys(a)) if (normNome(a[k]) === normNome(nome)) delete a[k];
-      await saveConfig({ ...cfg, aliases: { ...cfg.aliases, [cat]: a } });
-      return json(await estado());
-    }
 
     case "abrir":
       // Reabrir a votação esconde o resultado de novo.
@@ -112,7 +86,10 @@ export default async (req) => {
       const ids = await chaves("votos");
       const lista = (await Promise.all(ids.map(async (codigo) => {
         const v = await votosStore.get(codigo, { type: "json" });
-        return v ? { codigo, em: v.em || null, votos: v.votos || {} } : null;
+        if (!v) return null;
+        const votos = {};
+        for (const c of CATEGORIAS) { const a = v.votos && candidato(v.votos[c.id]); votos[c.id] = a ? a.nome : null; }
+        return { codigo, em: v.em || null, votos };
       }))).filter(Boolean).sort((a, b) => String(b.em).localeCompare(String(a.em)));
       return json({ categorias: CATEGORIAS, votos: lista });
     }
@@ -124,10 +101,9 @@ export default async (req) => {
     }
 
     case "zerarVotos": {
-      // Apaga votos e junções e libera todos os códigos de novo (útil depois de testar).
+      // Apaga os votos e libera todos os códigos de novo (útil depois de testar).
       await store("votos").deleteAll();
       await store("usados").deleteAll();
-      await saveConfig({ ...cfg, aliases: {} });
       return json(await estado());
     }
 
@@ -135,7 +111,6 @@ export default async (req) => {
       await store("votos").deleteAll();
       await store("usados").deleteAll();
       await store("codigos").deleteAll();
-      await saveConfig({ ...cfg, aliases: {} });
       return json(await estado());
     }
 

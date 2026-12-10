@@ -44,9 +44,9 @@ button:disabled{opacity:.55;cursor:wait}
 .bar.lider .fill{background:var(--acc)}
 .bar.lider .nome{font-weight:700}
 .bar{margin-bottom:12px}
-.variantes{grid-column:1/-1;font-size:12px;color:var(--mut)}
-.acoesNome{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.mini{padding:3px 9px;font-size:12px;border-radius:6px;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+.bar .nome{display:flex;align-items:center;gap:8px}
+.bar .nome img{width:32px;height:32px;border-radius:6px;object-fit:contain;flex:none}
+.bar.zero{opacity:.6}
 .tabelaBox{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 #tabelaVotos{border-collapse:collapse;font-size:13px;min-width:100%}
 #tabelaVotos th,#tabelaVotos td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -55,7 +55,6 @@ button:disabled{opacity:.55;cursor:wait}
 #tabelaVotos td:first-child{background:#fff;font-weight:700}
 #tabelaVotos tr:nth-child(even) td{background:#fafafa}
 #tabelaVotos .vazio{color:var(--mut);font-style:italic}
-.miniSel{width:auto;padding:4px 8px;font-size:12px;border-radius:6px}
 .mut{color:var(--mut)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row input{width:120px}
@@ -124,7 +123,7 @@ button:disabled{opacity:.55;cursor:wait}
     <p class="erro" id="erroGeral" role="alert"></p>
 
     <section id="tab-resultados">
-      <p class="mut" style="margin-top:0">Os nomes são escritos pelos próprios alunos. Grafias que mudam só acento, maiúscula ou espaço já são somadas sozinhas. Para o resto (ex.: "Joãozinho" e "João Pedro"), use <b>Juntar</b>. Errou? Use <b>Separar</b>.</p>
+      <p class="mut" style="margin-top:0">Os alunos escolhem pela foto, entre os nomes da lista. Todos os candidatos aparecem aqui, inclusive quem ainda não recebeu voto.</p>
       <div class="grid2" id="resultados"></div>
     </section>
 
@@ -241,40 +240,17 @@ function render(){
     const grupos = cont.grupos;
     const max = grupos.length ? grupos[0].votos : 0;
     const total = grupos.reduce((s,g) => s + g.votos, 0);
-    if (!grupos.length){ const p = document.createElement("p"); p.className = "mut"; p.style.margin = "0"; p.textContent = "Nenhum voto ainda."; card.append(p); }
+    if (!total){ const p = document.createElement("p"); p.className = "mut"; p.style.margin = "0 0 10px"; p.textContent = "Nenhum voto ainda."; card.append(p); }
     for (const g of grupos){
-      const lider = g.votos === max;
-      const row = document.createElement("div"); row.className = "bar" + (lider ? " lider" : "");
-      const n = document.createElement("span"); n.className = "nome"; n.textContent = (lider ? "🏆 " : "") + g.nome;
-      const q = document.createElement("span"); q.className = "mut"; q.textContent = `${g.votos} (${Math.round(g.votos*100/total)}%)`;
+      const lider = max > 0 && g.votos === max;
+      const row = document.createElement("div"); row.className = "bar" + (lider ? " lider" : "") + (g.votos ? "" : " zero");
+      const n = document.createElement("span"); n.className = "nome";
+      const img = document.createElement("img"); img.src = g.foto; img.alt = ""; img.loading = "lazy";
+      n.append(img, document.createTextNode((lider ? "🏆 " : "") + g.nome));
+      const q = document.createElement("span"); q.className = "mut"; q.textContent = total ? `${g.votos} (${Math.round(g.votos*100/total)}%)` : "0";
       const t = document.createElement("div"); t.className = "track";
-      const f = document.createElement("div"); f.className = "fill"; f.style.width = (g.votos*100/max) + "%";
+      const f = document.createElement("div"); f.className = "fill"; f.style.width = (max ? g.votos*100/max : 0) + "%";
       t.append(f); row.append(n, q, t);
-      if (g.variantes.length > 1){
-        const v = document.createElement("div"); v.className = "variantes";
-        v.textContent = "Escrito como: " + g.variantes.map(x => `${x.grafia} (${x.votos})`).join(", ");
-        row.append(v);
-      }
-      const ac = document.createElement("div"); ac.className = "acoesNome";
-      const outros = grupos.filter(x => x !== g);
-      if (outros.length){
-        const bj = document.createElement("button"); bj.className = "mini"; bj.textContent = "Juntar com…";
-        const sel = document.createElement("select"); sel.className = "miniSel hidden";
-        const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escolha o nome certo"; sel.append(o0);
-        for (const x of outros){ const o = document.createElement("option"); o.value = x.nome; o.textContent = `${x.nome} (${x.votos})`; sel.append(o); }
-        bj.addEventListener("click", () => { sel.classList.toggle("hidden"); if (!sel.classList.contains("hidden")) sel.focus(); });
-        sel.addEventListener("change", () => {
-          if (!sel.value) return;
-          acao(bj, async () => { est = await admin("unificar", {categoria: c.id, de: g.nome, para: sel.value}); render(); });
-        });
-        ac.append(bj, sel);
-      }
-      if (g.unificado){
-        const bs = document.createElement("button"); bs.className = "mini"; bs.textContent = "Separar";
-        bs.addEventListener("click", () => acao(bs, async () => { est = await admin("separar", {categoria: c.id, nome: g.nome}); render(); }));
-        ac.append(bs);
-      }
-      if (ac.childElementCount) row.append(ac);
       card.append(row);
     }
     if (cont.brancos){ const p = document.createElement("p"); p.className = "mut"; p.style.margin = "6px 0 0"; p.style.fontSize = "13px"; p.textContent = `${cont.brancos} em branco`; card.append(p); }
