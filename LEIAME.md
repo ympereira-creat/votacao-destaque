@@ -40,6 +40,6 @@ Dica: em *Project configuration → Change project name* você troca o endereço
 
 ## Trocar a lista de candidatos
 
-A lista fica em `netlify/lib/candidatos.mjs` e as fotos em `public/fotos/` (quadradas, 360×360). Cada aluno tem um `id`, a `categoria` (ex.: `azul-f`, `preta-m`), o `nome` e o caminho da `foto`. Uma categoria sem nenhum aluno some da cédula (hoje é o caso da faixa marrom feminina).
+A lista fica em `netlify/lib/candidatos.mjs` e as fotos em `public/fotos/` (quadradas, 360×360; a foto inteira fica visível, sem corte, com fundo desfocado onde sobra espaço). Cada aluno tem um `id`, a `categoria` (ex.: `azul-f`, `preta-m`), o `nome` e o caminho da `foto`. Uma categoria sem nenhum aluno some da cédula (hoje é o caso da faixa marrom feminina).
 
 Mude a lista **antes** de abrir a votação: os votos guardam o `id` do aluno.

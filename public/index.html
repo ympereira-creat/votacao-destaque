@@ -75,15 +75,15 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.cands{grid-template-columns:repeat(2,1fr)}}
 .cand{position:relative;display:block;margin:0;font-weight:500;cursor:pointer;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;transition:border-color .15s,box-shadow .15s}
 .cand input{position:absolute;opacity:0;pointer-events:none}
-.cand img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e9e9e9}
+.cand img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#e9e9e9}
 .cand span{display:block;padding:7px 6px 8px;text-align:center;font-size:13px;line-height:1.25}
 .cand:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .cand:has(input:checked) span{background:var(--acc);color:#fff;font-weight:600}
 .cand:has(input:checked)::after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cand:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
 .resumo .quem{display:flex;align-items:center;gap:8px;justify-content:flex-end}
-.resumo .quem img{width:32px;height:32px;border-radius:50%;object-fit:cover}
-.fotoVence{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}
+.resumo .quem img{width:36px;height:36px;border-radius:6px;object-fit:contain}
+.fotoVence{flex:none;width:72px;height:72px;border-radius:10px;object-fit:contain;border:3px solid var(--acc);background:#fff}
 .fotosVence{display:flex;gap:6px;flex:none}
 </style>
 </head>
