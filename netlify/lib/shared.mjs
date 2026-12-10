@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { CANDIDATOS } from "./candidatos.mjs";
 
 export const FAIXAS = [
   { id: "branca", nome: "Faixa Branca" },
@@ -8,10 +9,16 @@ export const FAIXAS = [
   { id: "preta", nome: "Faixa Preta" },
 ];
 
+// Só entram as categorias que têm alunos na lista (ex.: não há faixa marrom feminina).
 export const CATEGORIAS = FAIXAS.flatMap((f) => [
   { id: `${f.id}-f`, faixa: f.id, nome: `${f.nome} · Feminino` },
   { id: `${f.id}-m`, faixa: f.id, nome: `${f.nome} · Masculino` },
-]);
+])
+  .map((c) => ({ ...c, candidatos: CANDIDATOS.filter((a) => a.categoria === c.id).map(({ id, nome, foto }) => ({ id, nome, foto })) }))
+  .filter((c) => c.candidatos.length);
+
+const POR_ID = new Map(CANDIDATOS.map((a) => [a.id, a]));
+export const candidato = (id) => POR_ID.get(id) || null;
 
 // Consistência forte: um voto gravado é visto na hora por todos.
 export const store = (name) => getStore({ name, consistency: "strong" });
@@ -29,23 +36,11 @@ export const CONFIG_PADRAO = {
   aberta: false,
   divulgado: false,
   titulo: "Votação Alunos Destaque 2026",
-  // aliases[categoria][nomeNormalizado] = nome que deve aparecer no resultado
-  aliases: {},
 };
 
 export async function getConfig() {
   const c = await store("config").get("config", { type: "json" });
-  return { ...CONFIG_PADRAO, ...(c || {}), aliases: (c && c.aliases) || {} };
-}
-
-// Limpa o que o aluno digitou: tira espaços extras e limita o tamanho.
-export function limparNome(s) {
-  return String(s || "").replace(/\s+/g, " ").trim().slice(0, 60);
-}
-
-// Chave para agrupar grafias: sem acento, minúsculas, espaços únicos.
-export function normNome(s) {
-  return limparNome(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  return { ...CONFIG_PADRAO, ...(c || {}) };
 }
 
 export async function saveConfig(cfg) {
@@ -69,34 +64,24 @@ export async function chaves(nome) {
   return blobs.map((b) => b.key);
 }
 
-// Conta os votos juntando grafias parecidas (acento, maiúscula, espaço)
-// e as junções feitas à mão no painel.
-export async function resultados(cfg) {
+// Conta os votos de cada aluno por categoria. Quem não recebeu voto aparece com 0.
+export async function resultados() {
   const votosStore = store("votos");
   const ids = await chaves("votos");
   const cedulas = (await Promise.all(ids.map((id) => votosStore.get(id, { type: "json" })))).filter(Boolean);
   const contagem = {};
   for (const c of CATEGORIAS) {
-    const aliases = cfg.aliases[c.id] || {};
-    const grupos = new Map();
+    const n = new Map(c.candidatos.map((a) => [a.id, 0]));
     let brancos = 0;
     for (const ced of cedulas) {
       const v = ced.votos && ced.votos[c.id];
-      if (!v) { brancos++; continue; }
-      const alvo = aliases[normNome(v)];
-      const chave = normNome(alvo || v);
-      if (!grupos.has(chave)) grupos.set(chave, { alvo: null, votos: 0, variantes: new Map() });
-      const g = grupos.get(chave);
-      if (alvo) g.alvo = alvo;
-      g.votos++;
-      g.variantes.set(v, (g.variantes.get(v) || 0) + 1);
+      if (v && n.has(v)) n.set(v, n.get(v) + 1);
+      else brancos++;
     }
-    const lista = [...grupos.values()].map((g) => {
-      const variantes = [...g.variantes.entries()].sort((a, b) => b[1] - a[1]).map(([grafia, votos]) => ({ grafia, votos }));
-      return { nome: g.alvo || variantes[0].grafia, votos: g.votos, variantes, unificado: !!g.alvo };
-    }).sort((a, b) => b.votos - a.votos || a.nome.localeCompare(b.nome, "pt-BR"));
+    const lista = c.candidatos
+      .map((a) => ({ ...a, votos: n.get(a.id) }))
+      .sort((x, y) => y.votos - x.votos || x.nome.localeCompare(y.nome, "pt-BR"));
     contagem[c.id] = { brancos, grupos: lista };
   }
   return { totalCedulas: cedulas.length, contagem };
 }
-

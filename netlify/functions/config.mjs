@@ -7,11 +7,11 @@ export default async () => {
   // Resultado público: só depois de fechar E divulgar. Mostra apenas os vencedores
   // (com empate, todos os empatados), sem número de votos.
   if (!cfg.aberta && cfg.divulgado) {
-    const r = await resultados(cfg);
+    const r = await resultados();
     resp.resultado = CATEGORIAS.map((c) => {
       const grupos = r.contagem[c.id].grupos;
       const max = grupos.length ? grupos[0].votos : 0;
-      return { id: c.id, vencedores: grupos.filter((g) => g.votos === max && max > 0).map((g) => g.nome) };
+      return { id: c.id, vencedores: grupos.filter((g) => g.votos === max && max > 0).map(({ nome, foto }) => ({ nome, foto })) };
     });
   }
   return json(resp);
