@@ -14,6 +14,7 @@ export const CANDIDATOS = [
   {"id": "branca-m-lucas-gomes", "categoria": "branca-m", "nome": "Lucas Gomes", "foto": "/fotos/branca-m-lucas-gomes.jpg"},
   {"id": "branca-m-victor-alves", "categoria": "branca-m", "nome": "Victor Alves", "foto": "/fotos/branca-m-victor-alves.jpg"},
   {"id": "azul-f-amanda-vitoria", "categoria": "azul-f", "nome": "Amanda Vitoria", "foto": "/fotos/azul-f-amanda-vitoria.jpg"},
+  {"id": "azul-f-gabrielle-ramos", "categoria": "azul-f", "nome": "Gabrielle Ramos", "foto": "/fotos/azul-f-gabrielle-ramos.jpg"},
   {"id": "azul-f-karolyni-camara", "categoria": "azul-f", "nome": "Karolyni Camara", "foto": "/fotos/azul-f-karolyni-camara.jpg"},
   {"id": "azul-f-vivian-costa", "categoria": "azul-f", "nome": "Vívian Costa", "foto": "/fotos/azul-f-vivian-costa.jpg"},
   {"id": "azul-m-danilo-de-sousa", "categoria": "azul-m", "nome": "Danilo de Sousa", "foto": "/fotos/azul-m-danilo-de-sousa.jpg"},
